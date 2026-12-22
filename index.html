@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pand - Barkod Prototipi</title>
+<style>
+:root{--murekkep:#16302b;--soluk:#55706a;--zemin:#e9f2ec;--kart:#fff;--cizgi:#c9dbd1;--bambu:#2f7d4f;--bambu-koyu:#22603c;--uyari:#8a4b08;--uyari-zemin:#fdf0dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+header svg{width:64px;height:64px;flex:none}
+h1{font-size:26px;line-height:1.1;margin:0}
+h2{font-size:18px;margin:0 0 10px}
+header p{margin:2px 0 0;color:var(--soluk);font-size:14px}
+.bambu{margin-left:auto;text-align:right;font-size:13px;color:var(--soluk)}
+.bambu b{display:block;font-size:26px;line-height:1.1;color:var(--bambu-koyu)}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:16px;margin-bottom:14px}
+button,.dosya{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--bambu);background:#fff;color:var(--bambu-koyu);padding:10px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.ana{background:var(--bambu);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.dosya:focus-within{outline:3px solid #8fc7a6;outline-offset:2px}
+.dosya input{position:absolute;opacity:0;width:1px;height:1px}
+.sira{display:flex;gap:8px;flex-wrap:wrap}
+.sira>*{flex:1 1 auto}
+input[type=text],select{font:inherit;width:100%;padding:10px;border:1px solid var(--cizgi);border-radius:10px;min-height:44px;background:#fff;color:inherit}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+label.kutu{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px}
+#kamera{margin-top:12px;border-radius:10px;overflow:hidden}
+#durum{margin:12px 0 0;min-height:1.5em;color:var(--soluk);font-size:15px}
+.puan{display:flex;gap:14px;align-items:center}
+.harf{flex:none;width:72px;height:72px;border-radius:14px;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff}
+.A{background:#1d7a46}.B{background:#4f7f1d}.C{background:#96690a}.D{background:#b4500f}.E{background:#a62b2b}
+.puan h2{margin:0;overflow-wrap:anywhere}
+.puan p{margin:2px 0 0;color:var(--soluk);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+td{padding:7px 0;border-top:1px solid var(--cizgi);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+.not{background:var(--uyari-zemin);color:var(--uyari);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.odul{font-weight:600;color:var(--bambu-koyu);margin:10px 0}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ikili>div{border:1px solid var(--cizgi);border-radius:10px;padding:12px;text-align:center;overflow-wrap:anywhere}
+.ikili>div.kazanan{border:3px solid var(--bambu)}
+.ikili .harf{margin:0 auto 8px;width:52px;height:52px;font-size:28px}
+footer{font-size:13px;color:var(--soluk)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 100 100" role="img" aria-label="Panda"><circle cx="21" cy="24" r="14" fill="#16302b"/><circle cx="79" cy="24" r="14" fill="#16302b"/><ellipse cx="50" cy="54" rx="40" ry="37" fill="#fff" stroke="#16302b" stroke-width="3"/><ellipse cx="33" cy="50" rx="10" ry="12" fill="#16302b" transform="rotate(25 33 50)"/><ellipse cx="67" cy="50" rx="10" ry="12" fill="#16302b" transform="rotate(-25 67 50)"/><circle cx="35" cy="49" r="3.5" fill="#fff"/><circle cx="65" cy="49" r="3.5" fill="#fff"/><ellipse cx="50" cy="64" rx="5" ry="3.5" fill="#16302b"/><path id="agiz" d="M40 72 Q50 80 60 72" fill="none" stroke="#16302b" stroke-width="3" stroke-linecap="round"/></svg>
+  <div><h1>Pand</h1><p>Okut, karşılaştır, pandanı besle</p></div>
+  <div class="bambu"><b id="bakiye">0</b>bambu</div>
+</header>
+
+<section>
+  <h2>Ürünü bul</h2>
+  <div class="sira">
+    <button class="ana" id="kameraBtn">Kamerayla okut</button>
+    <label class="dosya" style="margin:0">Fotoğraftan oku<input type="file" id="foto" accept="image/*"></label>
+  </div>
+  <div id="kamera"></div>
+  <form id="elle">
+    <label for="barkod">Barkod numarası</label>
+    <div class="sira"><input type="text" id="barkod" inputmode="numeric" autocomplete="off" style="flex:3 1 160px"><button>Ara</button></div>
+  </form>
+  <p id="durum" role="status">Deneme için aşağıdaki örnekleri de kullanabilirsin.</p>
+  <div class="sira"><button data-ornek="0">Örnek: mercimek</button><button data-ornek="1">Örnek: peynir</button></div>
+</section>
+
+<section id="formKart" hidden>
+  <h2>Eksik bilgileri tamamla</h2>
+  <form id="urunForm">
+    <label for="fAd">Ürün adı</label><input type="text" id="fAd" required maxlength="80">
+    <label for="fKat">Ürün türü</label><select id="fKat" required></select>
+    <label for="fAmb">Ambalaj</label><select id="fAmb"></select>
+    <label for="fMen">Üretim yeri (paketin üzerinde yazar)</label><select id="fMen"></select>
+    <label class="kutu"><input type="checkbox" id="fOrg"> Organik tarım logosu var</label>
+    <label class="kutu"><input type="checkbox" id="fPalm"> İçindekilerde palm yağı var</label>
+    <button class="ana" style="margin-top:12px;width:100%">Puanı hesapla</button>
+  </form>
+</section>
+
+<section id="sonuc" hidden></section>
+<section id="karsi" hidden></section>
+<footer>Puanlar tahmindir, kesin ölçüm değildir. Ürün verisi: <a href="https://world.openfoodfacts.org">Open Food Facts</a> (ODbL). Kategori değerleri: Poore ve Nemecek, 2018; "ekip varsayımı" yazanlar ayrıca araştırılmalıdır.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   1) AYARLAR: ekip olarak en çok burayı değiştireceksiniz
+   ============================================================ */
+
+// kg = 1 kg ürün için yaklaşık kg CO2 eşdeğeri.
+// varsayim:true olanlar bilimsel kaynaktan değil, ekip tahminidir. Kaynak bulup düzeltin.
+// tavan = en fazla alabileceği puan. Üretimi az karbonlu ama yerine musluk suyu / matara
+// kullanılabilecek tek kullanımlık içecekler yüksek not almasın diye konuldu.
+// etiket = Open Food Facts kategori adlarında aranacak kelimeler (sıra önemli: özel olan önce).
+const KATEGORILER = {
+  biskuvi:  {ad:"Bisküvi / kraker",      kg:2.5, varsayim:true, etiket:["biscuit","cracker","cookie"]},
+  sigir:    {ad:"Sığır / dana eti",      kg:60,  etiket:["beef"]},
+  kuzu:     {ad:"Kuzu eti",              kg:24,  etiket:["lamb"]},
+  tavuk:    {ad:"Tavuk / hindi",         kg:6,   etiket:["chicken","poultr","turkey"]},
+  bitkisut: {ad:"Bitkisel içecek (soya vb.)", kg:0.9, etiket:["plant-based-milk","milk-substitute","soy-milk","oat-milk"]},
+  peynir:   {ad:"Peynir",                kg:21,  etiket:["cheese"]},
+  cikolata: {ad:"Bitter çikolata",       kg:19,  etiket:["chocolate"]},
+  kahve:    {ad:"Kahve",                 kg:17,  etiket:["coffee"]},
+  yumurta:  {ad:"Yumurta",               kg:4.5, etiket:["eggs"]},
+  sut:      {ad:"Süt",                   kg:3,   etiket:["milks"]},
+  yogurt:   {ad:"Yoğurt / ayran",        kg:3,   varsayim:true, etiket:["yogurt"]},
+  pirinc:   {ad:"Pirinç",                kg:4,   etiket:["rices"]},
+  makarna:  {ad:"Un / ekmek / makarna",  kg:1.4, etiket:["pasta","flour","bread"]},
+  bakliyat: {ad:"Bakliyat",              kg:0.9, etiket:["legume","lentil","chickpea","beans"]},
+  zeytinyagi:{ad:"Zeytinyağı",           kg:6,   etiket:["olive-oil"]},
+  aycicek:  {ad:"Ayçiçek yağı",          kg:3.5, etiket:["sunflower-oil"]},
+  cips:     {ad:"Cips",                  kg:2.5, varsayim:true, etiket:["crisps","chips"]},
+  gazli:    {ad:"Gazlı içecek",          kg:0.5, varsayim:true, tavan:50, etiket:["soda","carbonated-drink"]},
+  meyvesuyu:{ad:"Meyve suyu",            kg:1,   varsayim:true, etiket:["juice"]},
+  su:       {ad:"Paketli su",            kg:0.3, varsayim:true, tavan:50, etiket:["waters"]},
+};
+
+// Ambalaj cezası (0 en iyi, -15 en kötü). Ekip varsayımıdır.
+const AMBALAJ = {
+  yok:      {ad:"Ambalajsız / iade edilebilir", puan:0,   etiket:[]},
+  kagit:    {ad:"Kâğıt / karton",               puan:-2,  etiket:["paper","cardboard"]},
+  cam:      {ad:"Cam",                          puan:-4,  etiket:["glass"]},
+  metal:    {ad:"Metal / alüminyum kutu",       puan:-4,  etiket:["metal","aluminium","steel"]},
+  pet:      {ad:"Plastik şişe (PET / HDPE)",    puan:-6,  etiket:["pet","hdpe"]},
+  karma:    {ad:"Karton içecek kutusu",         puan:-9,  etiket:["tetra","brick","composite"]},
+  poset:    {ad:"Plastik poşet / film",         puan:-12, etiket:["film","bag","plastic","poşet"]},
+  cokkat:   {ad:"Çok katmanlı ya da iç içe ambalaj", puan:-15, etiket:[]},
+  bilinmiyor:{ad:"Bilmiyorum",                  puan:-8,  etiket:[]},
+};
+const MENSE = { tr:{ad:"Türkiye",puan:5}, yakin:{ad:"Komşu ülkeler / Avrupa",puan:2}, uzak:{ad:"Daha uzak",puan:0}, bilinmiyor:{ad:"Bilmiyorum",puan:0} };
+const ORGANIK = 10, PALM = -10;
+
+// Harf eşikleri: Green-Score ile aynı sınırlar (A+ ile A, E ile F birleştirildi).
+const ESIK = [["A",75],["B",60],["C",45],["D",30],["E",0]];
+const ODUL = {A:20, B:10, C:5, D:0, E:0};
+const ELLE_ODUL_TAVAN = 5;     // elle girilen bilgi kolay uydurulur, ödülü sınırlı
+const GUNLUK_TAVAN = 5;        // günde en fazla kaç ürün ödül getirir
+
+/* ============================================================
+   2) HESAPLAMA
+   ============================================================ */
+const sinirla = (x,a,b) => Math.min(b, Math.max(a,x));
+// Logaritma: et 60, sebze 0,4 gibi uçurumları 0-100 aralığına sığdırır.
+const temelPuan = kg => Math.round(sinirla(100 - 40*Math.log10(kg/0.4), 0, 100));
+const harfBul = p => ESIK.find(e => p >= e[1])[0];
+
+// EAN-13 / EAN-8 / UPC-A kontrol basamağı
+function barkodGecerli(k){
+  if(!/^(\d{8}|\d{12}|\d{13})$/.test(k)) return false;
+  const r=[...k].map(Number), son=r.pop();
+  const t=r.reverse().reduce((a,n,i)=>a+n*(i%2?1:3),0);
+  return (10-t%10)%10===son;
+}
+
+function pandTahmini(u){
+  const k=KATEGORILER[u.kategori], a=AMBALAJ[u.ambalaj], m=MENSE[u.mense];
+  const satirlar=[[`${k.ad}${k.varsayim?" (ekip varsayımı)":""}`, temelPuan(k.kg)],[`Ambalaj: ${a.ad}`, a.puan],[`Üretim yeri: ${m.ad}`, m.puan]];
+  if(u.organik) satirlar.push(["Organik logosu", ORGANIK]);
+  if(u.palm) satirlar.push(["Palm yağı", PALM]);
+  let puan=sinirla(satirlar.reduce((t,s)=>t+s[1],0),0,100);
+  if(k.tavan&&puan>k.tavan){ satirlar.push(["Tek kullanımlık içecek sınırı", k.tavan-puan]); puan=k.tavan; }
+  const eksik=u.ambalaj==="bilinmiyor"||u.mense==="bilinmiyor"||k.varsayim;
+  return {...u, puan, harf:harfBul(puan), satirlar, yontem:"tahmin", guven:eksik?"Düşük":"Orta"};
+}
+
+/* ============================================================
+   3) OPEN FOOD FACTS
+   ============================================================ */
+const etiketBul=(tablo,etiketler)=>Object.keys(tablo).find(k=>tablo[k].etiket.some(e=>etiketler.some(t=>e==="pet"?/(^|[:-])pet($|-)/.test(t):t.includes(e))));
+
+function offCevir(p,barkod){
+  const kat=p.categories_tags||[], amb=p.packaging_tags||[], et=p.labels_tags||[], men=(p.origins_tags||[]).concat(p.manufacturing_places_tags||[]);
+  const u={barkod, ad:p.product_name_tr||p.product_name||"", kategori:etiketBul(KATEGORILER,kat)||"", ambalaj:etiketBul(AMBALAJ,amb)||"bilinmiyor",
+    mense:men.some(t=>/turkey|turkiye|türkiye/.test(t))?"tr":"bilinmiyor", organik:et.includes("en:organic"), palm:(p.ingredients_analysis_tags||[]).includes("en:palm-oil")};
+  const not=String(p.environmental_score_grade||p.ecoscore_grade||"").toLowerCase().replace("a-plus","a+");
+  let puan=p.environmental_score_score??p.ecoscore_score;
+  if(["a+","a","b","c","d","e","f"].includes(not)){
+    if(typeof puan!=="number") puan={"a+":95,a:82,b:67,c:52,d:37,e:22,f:7}[not];
+    puan=Math.round(sinirla(puan,0,100));
+    const eksik=(p.environmental_score_data||p.ecoscore_data||{}).missing_data_warning;
+    return {tam:true, urun:{...u, ad:u.ad||"Adsız ürün", puan, harf:harfBul(puan), satirlar:[["Open Food Facts Green-Score",puan]], yontem:"green-score", guven:eksik?"Orta":"Yüksek"}};
+  }
+  return {tam:false, urun:u};
+}
+
+async function offGetir(barkod){
+  const alan="product_name,product_name_tr,categories_tags,packaging_tags,labels_tags,origins_tags,manufacturing_places_tags,ingredients_analysis_tags,ecoscore_grade,ecoscore_score,ecoscore_data,environmental_score_grade,environmental_score_score,environmental_score_data";
+  const c=new AbortController(), z=setTimeout(()=>c.abort(),12000);
+  try{
+    const y=await fetch(`https://world.openfoodfacts.org/api/v2/product/${barkod}.json?fields=${alan}&app_name=Pand`,{signal:c.signal});
+    if(y.status===404) return null;
+    if(!y.ok) throw new Error("HTTP "+y.status);
+    const j=await y.json();
+    return j.product && j.status!==0 ? j.product : null;
+  } finally { clearTimeout(z); }
+}
+
+/* ============================================================
+   4) KAYIT (yalnızca bu cihazda tutulur, hiçbir yere gönderilmez)
+   ============================================================ */
+let kayit={bambu:0, gun:"", odullu:[], urunler:{}};
+try{ kayit={...kayit,...JSON.parse(localStorage.getItem("pand")||"{}")}; }catch(e){}
+const kaydet=()=>{ try{localStorage.setItem("pand",JSON.stringify(kayit));}catch(e){} };
+
+function odulVer(u){
+  const bugun=new Date().toLocaleDateString("sv");
+  if(kayit.gun!==bugun){kayit.gun=bugun;kayit.odullu=[];}
+  if(kayit.odullu.includes(u.barkod)) return "Bu ürünün ödülünü bugün aldın.";
+  let b=ODUL[u.harf];
+  if(!b) return "Bu üründen bambu çıkmadı. Aynı türden daha iyi bir seçenek arayıp karşılaştır.";
+  if(kayit.odullu.length>=GUNLUK_TAVAN) return "Bugünkü ödül sınırına ulaştın.";
+  if(u.yontem==="tahmin") b=Math.min(b,ELLE_ODUL_TAVAN);
+  kayit.bambu+=b; kayit.odullu.push(u.barkod); kaydet();
+  return `+${b} bambu kazandın!`;
+}
+
+/* ============================================================
+   5) EKRAN
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const temiz=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const durum=m=>$("durum").textContent=m;
+const doldur=(el,tablo,ilk)=>el.innerHTML=(ilk?`<option value="">${ilk}</option>`:"")+Object.entries(tablo).map(([k,v])=>`<option value="${k}">${temiz(v.ad)}</option>`).join("");
+doldur($("fKat"),KATEGORILER,"Seç"); doldur($("fAmb"),AMBALAJ); doldur($("fMen"),MENSE);
+const ORNEKLER=[
+  {barkod:"2000000000015",ad:"Örnek kırmızı mercimek",kategori:"bakliyat",ambalaj:"kagit",mense:"tr",organik:false,palm:false},
+  {barkod:"2000000000022",ad:"Örnek kaşar peyniri",kategori:"peynir",ambalaj:"poset",mense:"tr",organik:false,palm:false}];
+let aktif="", liste=[], sonUrun=null, aramaNo=0;
+
+function formAc(barkod,u={}){
+  aktif=barkod; $("fAd").value=u.ad||""; $("fKat").value=u.kategori||""; $("fAmb").value=u.ambalaj||"bilinmiyor"; $("fMen").value=u.mense||"bilinmiyor";
+  $("fOrg").checked=!!u.organik; $("fPalm").checked=!!u.palm; $("sonuc").hidden=true; $("formKart").hidden=false; $("formKart").scrollIntoView({behavior:"smooth"});
+}
+function goster(u){
+  sonUrun=u; const mesaj=odulVer(u); $("bakiye").textContent=kayit.bambu;
+  $("agiz").setAttribute("d",u.puan>=60?"M40 72 Q50 80 60 72":u.puan>=45?"M41 74 L59 74":"M40 77 Q50 70 60 77");
+  $("formKart").hidden=true; const s=$("sonuc"); s.hidden=false;
+  s.innerHTML=`<div class="puan"><div class="harf ${u.harf}">${u.harf}</div><div><h2>${temiz(u.ad)}</h2><p>Pand puanı ${u.puan}/100 · Güven: ${u.guven}</p></div></div>
+  <table>${u.satirlar.map((r,i)=>`<tr><td>${temiz(r[0])}</td><td>${i&&r[1]>0?"+":""}${String(r[1]).replace("-","−")}</td></tr>`).join("")}</table>
+  <p class="odul">${mesaj}</p>${u.guven==="Düşük"?'<p class="not">Bazı bilgiler eksik ya da varsayım. Bu puanı kaba bir fikir olarak gör.</p>':""}
+  <div class="sira"><button class="ana" id="ekleBtn">Karşılaştırmaya ekle</button>${u.yontem==="tahmin"?'<button id="duzeltBtn">Bilgileri düzelt</button>':""}</div>`;
+  $("ekleBtn").onclick=()=>{ if(liste.length===2) liste=[]; liste=liste.filter(x=>x.barkod!==u.barkod); liste.push(u); karsilastir(); };
+  if($("duzeltBtn")) $("duzeltBtn").onclick=()=>formAc(u.barkod,u);
+  s.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function karsilastir(){
+  const k=$("karsi"); k.hidden=!liste.length; if(!liste.length) return;
+  const [a,b]=liste; let yazi="Şimdi ikinci ürünü okut ve karşılaştırmaya ekle.";
+  let kaz=null;
+  if(b){ const f=Math.abs(a.puan-b.puan); kaz=f<5?null:(a.puan>b.puan?a:b);
+    yazi=kaz?`Daha doğa dostu tahmin edilen: ${kaz.ad} (${f} puan fark).`:"Puanlar çok yakın. Fark, tahmin payının içinde kalıyor."; }
+  const uyar=b&&(!a.kategori||a.kategori!==b.kategori)?'<p class="not">Ürün türleri farklı ya da bilinmiyor. En anlamlı karşılaştırma aynı türdeki iki ürün arasındadır.</p>':"";
+  const yont=b&&a.yontem!==b.yontem?'<p class="not">Bu iki puan farklı yöntemlerle hesaplandı, fark yanıltıcı olabilir.</p>':"";
+  k.innerHTML=`<h2>Karşılaştırma</h2><div class="ikili">${liste.map(u=>`<div class="${u===kaz?"kazanan":""}"><div class="harf ${u.harf}">${u.harf}</div>${temiz(u.ad)}<br><b>${u.puan}/100</b></div>`).join("")}</div><p>${temiz(yazi)}</p>${uyar}${yont}<button id="silBtn">Temizle</button>`;
+  $("silBtn").onclick=()=>{liste=[];karsilastir();};
+  k.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function ara(ham){
+  const barkod=String(ham).replace(/\s/g,""), no=++aramaNo; $("barkod").value=barkod; $("sonuc").hidden=true; $("formKart").hidden=true;
+  if(!barkodGecerli(barkod)) return durum("Bu barkod geçerli değil. Rakamları kontrol et ya da yeniden okut.");
+  const eski=kayit.urunler[barkod];
+  if(eski){ durum("Ürün bu cihazda kayıtlı."); return goster(eski.puan!=null&&eski.yontem==="green-score"?eski:pandTahmini(eski)); }
+  durum("Ürün aranıyor…");
+  try{
+    const p=await offGetir(barkod); if(no!==aramaNo) return;
+    if(!p){ durum("Ürün veritabanında yok. Bilgileri sen ekle."); return formAc(barkod); }
+    const {tam,urun}=offCevir(p,barkod);
+    if(tam){ kayit.urunler[barkod]=urun; kaydet(); durum("Ürün bulundu."); goster(urun); }
+    else { durum("Ürün bulundu ama çevre notu yok. Bilgileri kontrol edip tamamla."); formAc(barkod,urun); }
+  }catch(e){ if(no!==aramaNo) return; durum("Veritabanına ulaşılamadı. İnterneti kontrol et ya da bilgileri elle gir."); formAc(barkod); }
+}
+$("elle").onsubmit=e=>{e.preventDefault();ara($("barkod").value);};
+$("urunForm").onsubmit=e=>{ e.preventDefault();
+  const u={barkod:aktif,ad:$("fAd").value.trim()||"Adsız ürün",kategori:$("fKat").value,ambalaj:$("fAmb").value,mense:$("fMen").value,organik:$("fOrg").checked,palm:$("fPalm").checked};
+  kayit.urunler[aktif]=u; kaydet(); durum("Puan hesaplandı."); goster(pandTahmini(u)); };
+document.querySelectorAll("[data-ornek]").forEach(b=>b.onclick=()=>{aramaNo++;durum("Örnek ürün, gerçek bir marka değil.");goster(pandTahmini(ORNEKLER[b.dataset.ornek]));});
+
+/* ============================================================
+   6) BARKOD OKUYUCU
+   ============================================================ */
+let okuyucu=null, acik=false, mesgul=false;
+function okuyucuAl(){
+  if(typeof Html5Qrcode==="undefined"){ durum("Okuyucu yüklenemedi. İnterneti kontrol et ya da numarayı elle yaz."); return null; }
+  const F=Html5QrcodeSupportedFormats;
+  return okuyucu||(okuyucu=new Html5Qrcode("kamera",{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A],verbose:false}));
+}
+async function kapat(){ if(acik){acik=false; try{await okuyucu.stop();okuyucu.clear();}catch(e){}} $("kameraBtn").textContent="Kamerayla okut"; }
+$("kameraBtn").onclick=async()=>{
+  if(mesgul) return; mesgul=true;
+  try{
+    if(acik){ await kapat(); return; }
+    const o=okuyucuAl(); if(!o) return;
+    durum("Barkodu çerçevenin içine getir.");
+    await o.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.max(50,Math.floor(h*.4))})},
+      async kod=>{ if(!acik||!barkodGecerli(kod)) return; await kapat(); ara(kod); },()=>{});
+    acik=true; $("kameraBtn").textContent="Kamerayı kapat";
+  }catch(e){ durum("Kamera açılamadı. Kamera izni ver ve sayfayı https adresinden aç, ya da fotoğraftan oku."); }
+  finally{ mesgul=false; }
+};
+$("foto").onchange=async e=>{
+  const d=e.target.files[0]; e.target.value=""; if(!d) return; await kapat(); const o=okuyucuAl(); if(!o) return;
+  try{ const kod=await o.scanFile(d,false); ara(kod); }catch(x){ durum("Fotoğrafta barkod bulunamadı. Daha yakından ve net çek."); }
+};
+$("bakiye").textContent=kayit.bambu;
+</script>
+</body>
+</html>
